@@ -1,0 +1,31 @@
+name: My Scheduled Task
+
+on:
+  schedule:
+    - cron: '0,30 * * * *' # Runs at minute 0 and 30 past the hour
+  workflow_dispatch: # Allows manual trigger
+
+jobs:
+  execute-script:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Grab repository code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run my script
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          echo "Running the scheduled task..."
+          npx tsx scripts/cron.ts
